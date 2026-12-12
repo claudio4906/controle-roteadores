@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Controle de Roteadores — GIGA+ FIBRA</title>
+<style>
+  :root{
+    --azul:#0b5ed7; --azul-escuro:#0a3d91; --verde:#22c55e; --verde-vivo:#16a34a;
+    --bg:#f4f7fb; --card:#ffffff; --texto:#111827; --muted:#6b7280; --borda:#dbe3ee;
+    --grad:linear-gradient(135deg,#0b5ed7 0%,#0ea5a4 55%,#22c55e 100%);
+  }
+  html[data-theme="dark"]{
+    --bg:#0f172a; --card:#1e293b; --texto:#f1f5f9; --muted:#94a3b8; --borda:#334155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--texto)}
+  header{background:var(--grad);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+  .marca{font-size:26px;font-weight:900;letter-spacing:.5px;line-height:1}
+  .marca .giga{color:#fff}.marca .mais{color:#4ade80}.marca .fibra{color:#4ade80}
+  .marca small{display:block;font-size:11px;font-weight:600;letter-spacing:3px;opacity:.9;margin-top:2px}
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .topo button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+  main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:14px}
+  h1{font-size:20px;margin:0 0 4px} h2{font-size:17px;margin:0 0 10px} h3{font-size:15px;margin:14px 0 8px}
+  p{margin:6px 0;color:var(--muted);font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--borda);border-radius:10px;font-size:16px;background:var(--card);color:var(--texto)}
+  button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn-verde{background:var(--verde-vivo);color:#fff;width:100%;margin-top:12px}
+  .btn-azul{background:var(--azul);color:#fff}
+  .btn-fantasma{background:transparent;border:1px solid var(--borda);color:var(--texto)}
+  .btn-perigo{background:#dc2626;color:#fff}
+  .btn-pequeno{padding:8px 12px;font-size:13px;width:auto;margin-top:0}
+  .chips{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--borda);background:var(--card);color:var(--texto);font-size:13px}
+  .chip.ativo{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .item{border:1px solid var(--borda);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+  .item .sn{font-weight:800;font-size:17px;letter-spacing:.5px}
+  .selo{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+  .selo.em_estoque{background:var(--azul)} .selo.instalado{background:var(--verde-vivo)}
+  .linha{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .aviso{background:#fef3c7;color:#92400e;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  html[data-theme="dark"] .aviso{background:#451a03;color:#fde68a}
+  .erro{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  html[data-theme="dark"] .erro{background:#450a0a;color:#fecaca}
+  .ok{background:#dcfce7;color:#166534;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  html[data-theme="dark"] .ok{background:#052e16;color:#bbf7d0}
+  .escondido{display:none !important}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .modal .caixa{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:720px;padding:18px 16px 28px;max-height:88vh;overflow:auto}
+  .menu-gestor{display:grid;gap:10px}
+  .menu-gestor button{text-align:left;width:100%;background:var(--card);border:1px solid var(--borda);color:var(--texto);padding:14px}
+  .menu-gestor button b{color:var(--azul)}
+  .foto-preview{max-width:100%;border-radius:10px;margin-top:8px}
+  .rodape{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+  .demo{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  .demo button{background:none;border:0;color:var(--azul);font-size:12px;text-decoration:underline;padding:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <div class="marca"><span class="giga">GIGA</span><span class="mais">+</span> <span class="fibra">FIBRA</span><small>CONTROLE DE ROTEADORES</small></div>
+    <div>
+      <button id="btn-tema" class="btn-pequeno" type="button">🌙 Tema</button>
+      <button id="btn-sair" class="btn-pequeno escondido" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="aviso-config" class="aviso escondido">⚠️ Configure o Firebase: abra este arquivo e preencha o bloco <b>CONFIGURACAO_FIREBASE</b> com os dados do seu projeto (veja o PASSO-A-PASSO.md). Sem isso, o login não funciona.</div>
+
+  <!-- LOGIN -->
+  <section id="view-login" class="card">
+    <h1>Entrar</h1>
+    <p>Use o e-mail e a senha da sua equipe ou do gestor. Qualquer senha serve — vale a regra do Firebase.</p>
+    <div id="login-erro" class="erro escondido"></div>
+    <label for="login-email">E-mail</label>
+    <input id="login-email" type="email" autocomplete="username" placeholder="voce@exemplo.com">
+    <label for="login-senha">Senha</label>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <button id="btn-login" class="btn-verde" type="button">Entrar</button>
+  </section>
+
+  <!-- EQUIPE -->
+  <section id="view-equipe" class="escondido">
+    <div class="card">
+      <div class="linha"><h2 id="equipe-nome">Minha equipe</h2><span id="equipe-contadores"></span></div>
+      <p id="equipe-info">Você vê só os equipamentos da sua equipe.</p>
+      <div class="chips" id="filtros">
+        <button class="chip ativo" data-filtro="todos" type="button">Todos</button>
+        <button class="chip" data-filtro="em_estoque" type="button">Em estoque</button>
+        <button class="chip" data-filtro="instalado" type="button">Instalado</button>
+      </div>
+      <label for="busca">Buscar por SN, contrato ou cliente</label>
+      <input id="busca" type="search" placeholder="Ex.: SN, nº do contrato ou nome do cliente">
+      <button id="btn-novo" class="btn-verde" type="button">+ Cadastrar roteador (só o SN)</button>
+      <div class="demo">Demonstração: <button id="btn-demo" type="button">Carregar exemplo</button> — insere 2 registros de exemplo, que você pode apagar.</div>
+    </div>
+    <div id="lista-equipe"></div>
+  </section>
+
+  <!-- GESTOR -->
+  <section id="view-gestor" class="escondido">
+    <div class="card">
+      <h2 id="gestor-nome">Gestor</h2>
+      <p>Você vê tudo. Escolha uma das 4 partes abaixo.</p>
+      <div class="menu-gestor">
+        <button id="menu-cad-equipe" type="button"><b>1.</b> Cadastrar equipe</button>
+        <button id="menu-cad-gestor" type="button"><b>2.</b> Cadastrar outro gestor</button>
+        <button id="menu-lista" type="button"><b>3.</b> Lista das equipes e gestores</button>
+        <button id="menu-busca" type="button"><b>4.</b> Buscar roteador em todas as equipes</button>
+      </div>
+    </div>
+    <div id="gestor-painel"></div>
+  </section>
+
+  <p class="rodape">GIGA+ FIBRA • Controle de Roteadores • GitHub Pages + Firebase</p>
+</main>
+
+<!-- MODAL: CADASTRO SN -->
+<div id="modal-cadastro" class="modal escondido">
+  <div class="caixa">
+    <h2>Cadastrar roteador — só o SN</h2>
+    <p>Digite o SN ou tire uma foto da etiqueta. Confira o SN antes de salvar.</p>
+    <div id="cad-erro" class="erro escondido"></div>
+    <div id="cad-ok" class="ok escondido"></div>
+    <label for="cad-sn">Número de série (SN)</label>
+    <input id="cad-sn" type="text" placeholder="Ex.: ZTEGC8A1B2C3D4" autocapitalize="characters">
+    <label for="cad-foto">Ou tire uma foto da etiqueta</label>
+    <input id="cad-foto" type="file" accept="image/*" capture="environment">
+    <img id="cad-preview" class="foto-preview escondido" alt="Foto da etiqueta">
+    <p id="cad-ocr">A leitura da foto (OCR) precisa de internet para carregar o Tesseract.js.</p>
+    <button id="btn-salvar-sn" class="btn-verde" type="button">Salvar em estoque</button>
+    <button id="btn-fechar-cad" class="btn-fantasma" type="button" style="width:100%;margin-top:8px">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: BAIXA -->
+<div id="modal-baixa" class="modal escondido">
+  <div class="caixa">
+    <h2>Baixa do roteador</h2>
+    <p>SN: <b id="baixa-sn"></b></p>
+    <div id="baixa-erro" class="erro escondido"></div>
+    <label for="baixa-contrato">Número do contrato * (obrigatório)</label>
+    <input id="baixa-contrato" type="text" placeholder="Ex.: 123456">
+    <label for="baixa-cliente">Nome do cliente (opcional)</label>
+    <input id="baixa-cliente" type="text" placeholder="Nome do cliente">
+    <p id="baixa-loc">📍 Ao confirmar, o sistema tenta pegar a localização do aparelho. Se você negar, a baixa segue sem ela.</p>
+    <button id="btn-confirmar-baixa" class="btn-verde" type="button">Confirmar instalação</button>
+    <button id="btn-fechar-baixa" class="btn-fantasma" type="button" style="width:100%;margin-top:8px">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: DETALHE (só leitura, gestor) -->
+<div id="modal-detalhe" class="modal escondido">
+  <div class="caixa">
+    <h2>Detalhe do roteador</h2>
+    <div id="detalhe-conteudo"></div>
+    <button id="btn-fechar-detalhe" class="btn-fantasma" type="button" style="width:100%;margin-top:12px">Fechar</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, getCountFromServer, query, where, onSnapshot, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ============================================================
+   CONFIGURACAO_FIREBASE — SUBSTITUA PELOS DADOS DO SEU PROJETO
+   Firebase Console → Configurações do projeto → "Seus apps" → Web.
+   Não coloque aqui nenhuma chave real de outro projeto nem senha:
+   estes são só os identificadores públicos do app Firebase.
+   ============================================================ */
+const CONFIGURACAO_FIREBASE = {
+  apiKey: "AIzaSyC9aPDGOp8YmC4bx1c0dUpl-D5vlH8xB3Y",
+  authDomain: "controle-roteadores.firebaseapp.com",
+  projectId: "controle-roteadores",
+  storageBucket: "controle-roteadores.firebasestorage.app",
+  messagingSenderId: "345179372942",
+  appId: "1:345179372942:web:4ca3c998d3d2b8a5c278df"
+};
+
+const app = initializeApp(CONFIGURACAO_FIREBASE);
+const auth = getAuth(app);
+const db = getFirestore(app);
+/* App secundário: criar equipes/gestores sem trocar a sessão do gestor logado. */
+const appAux = initializeApp(CONFIGURACAO_FIREBASE, "aux");
+const authAux = getAuth(appAux);
+
+const $ = (id) => document.getElementById(id);
+const configurado = CONFIGURACAO_FIREBASE.apiKey !== "SUA_API_KEY";
+if (!configurado) $("aviso-config").classList.remove("escondido");
+
+let usuario = null;      // { uid, email, nome, perfil, equipeId }
+let roteadoresEquipe = [];
+let filtroStatus = "todos";
+let buscaTexto = "";
+let baixaAtual = null;   // { id, sn }
+
+/* ---------- tema claro/escuro ---------- */
+const temaSalvo = localStorage.getItem("tema") || "light";
+document.documentElement.setAttribute("data-theme", temaSalvo);
+$("btn-tema").onclick = () => {
+  const novo = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", novo);
+  localStorage.setItem("tema", novo);
+};
+
+/* ---------- util ---------- */
+function mostrar(el, sim) { el.classList.toggle("escondido", !sim); }
+function erroBox(id, msg) { const el = $(id); el.textContent = msg; mostrar(el, !!msg); }
+function normalizarSN(sn) { return (sn || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+function rotuloStatus(s) { return s === "instalado" ? "Instalado" : "Em estoque"; }
+function pegarLocalizacao() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, precisaoLocalizacao: pos.coords.accuracy }),
+      () => resolve(null),
+      { timeout: 8000, maximumAge: 0 }
+    );
+  });
+}
+
+/* ---------- login ---------- */
+$("btn-login").onclick = async () => {
+  erroBox("login-erro", "");
+  try {
+    await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-senha").value);
+  } catch (e) {
+    erroBox("login-erro", "Não foi possível entrar. Confira o e-mail e a senha. (" + (e.code || "") + ")");
+  }
+};
+$("btn-sair").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  mostrar($("btn-sair"), !!user);
+  mostrar($("view-login"), !user);
+  mostrar($("view-equipe"), false);
+  mostrar($("view-gestor"), false);
+  if (!user) { usuario = null; return; }
+  const snap = await getDoc(doc(db, "users", user.uid));
+  if (!snap.exists()) {
+    erroBox("login-erro", "Usuário autenticado, mas sem perfil cadastrado no Firestore (coleção users). Peça ao gestor para criar seu acesso.");
+    await signOut(auth);
+    return;
+  }
+  usuario = { uid: user.uid, email: user.email, ...snap.data() };
+  if (usuario.perfil === "gestor") {
+    $("gestor-nome").textContent = "Gestor: " + (usuario.nome || usuario.email);
+    mostrar($("view-gestor"), true);
+  } else {
+    $("equipe-nome").textContent = "Equipe: " + (usuario.nome || usuario.email);
+    mostrar($("view-equipe"), true);
+    escutarRoteadoresEquipe();
+  }
+});
+
+/* ---------- EQUIPE: lista, busca, cadastro, baixa ---------- */
+function escutarRoteadoresEquipe() {
+  const q = query(collection(db, "routers"), where("equipeId", "==", usuario.equipeId));
+  onSnapshot(q, (snap) => {
+    roteadoresEquipe = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderEquipe();
+  });
+}
+
+function renderEquipe() {
+  const termo = buscaTexto.trim().toLowerCase();
+  const lista = roteadoresEquipe.filter((r) => {
+    if (filtroStatus !== "todos" && r.status !== filtroStatus) return false;
+    if (!termo) return true;
+    return (r.sn || "").toLowerCase().includes(termo)
+      || (r.contrato || "").toLowerCase().includes(termo)
+      || (r.cliente || "").toLowerCase().includes(termo);
+  });
+  const emEstoque = roteadoresEquipe.filter((r) => r.status === "em_estoque").length;
+  const instalados = roteadoresEquipe.filter((r) => r.status === "instalado").length;
+  $("equipe-contadores").innerHTML =
+    '<span class="selo em_estoque">Em estoque: ' + emEstoque + '</span> ' +
+    '<span class="selo instalado">Instalado: ' + instalados + '</span>';
+  const box = $("lista-equipe");
+  if (!lista.length) { box.innerHTML = '<div class="card"><p>Nenhum roteador encontrado.</p></div>'; return; }
+  box.innerHTML = "";
+  lista.sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+  lista.forEach((r) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML =
+      '<div class="linha"><span class="sn">' + r.sn + '</span><span class="selo ' + r.status + '">' + rotuloStatus(r.status) + '</span></div>' +
+      (r.status === "instalado"
+        ? '<p>Contrato: <b>' + (r.contrato || "—") + '</b>' + (r.cliente ? ' • Cliente: ' + r.cliente : '') + '</p>'
+        : '<p>Em estoque — toque para dar baixa (instalar).</p>') +
+      (r.status === "em_estoque" ? '<button class="btn-perigo btn-pequeno" type="button">Remover</button>' : '');
+    div.onclick = (ev) => {
+      if (ev.target.tagName === "BUTTON") { removerRoteador(r); return; }
+      if (r.status === "em_estoque") abrirBaixa(r);
+    };
+    box.appendChild(div);
+  });
+}
+
+async function removerRoteador(r) {
+  if (!confirm("Remover o roteador " + r.sn + " do estoque?")) return;
+  await deleteDoc(doc(db, "routers", r.id));
+}
+
+document.querySelectorAll("#filtros .chip").forEach((chip) => {
+  chip.onclick = () => {
+    document.querySelectorAll("#filtros .chip").forEach((c) => c.classList.remove("ativo"));
+    chip.classList.add("ativo");
+    filtroStatus = chip.dataset.filtro;
+    renderEquipe();
+  };
+});
+$("busca").oninput = (e) => { buscaTexto = e.target.value; renderEquipe(); };
+
+/* cadastro simples por SN */
+$("btn-novo").onclick = () => {
+  erroBox("cad-erro", ""); erroBox("cad-ok", "");
+  $("cad-sn").value = ""; $("cad-foto").value = "";
+  mostrar($("cad-preview"), false);
+  mostrar($("modal-cadastro"), true);
+};
+$("btn-fechar-cad").onclick = () => mostrar($("modal-cadastro"), false);
+
+$("cad-foto").onchange = async (e) => {
+  const arquivo = e.target.files[0];
+  if (!arquivo) return;
+  const url = URL.createObjectURL(arquivo);
+  const img = $("cad-preview");
+  img.src = url; mostrar(img, true);
+  $("cad-ocr").textContent = "Lendo a etiqueta… aguarde.";
+  try {
+    const resultado = await Tesseract.recognize(arquivo, "eng");
+    const texto = (resultado.data.text || "").toUpperCase();
+    const tokens = texto.match(/[A-Z0-9]{6,}/g) || [];
+    const comLetraENumero = tokens.filter((t) => /[A-Z]/.test(t) && /[0-9]/.test(t));
+    const candidatos = (comLetraENumero.length ? comLetraENumero : tokens).sort((a, b) => b.length - a.length);
+    if (candidatos.length) {
+      $("cad-sn").value = candidatos[0];
+      $("cad-ocr").textContent = "SN lido da foto: " + candidatos[0] + ". Confira antes de salvar.";
+    } else {
+      $("cad-ocr").textContent = "Não consegui ler o SN na foto. Digite o SN manualmente.";
+    }
+  } catch (err) {
+    $("cad-ocr").textContent = "Não foi possível ler a foto (verifique a internet e tente de novo) ou digite o SN manualmente.";
+  }
+};
+
+$("btn-salvar-sn").onclick = async () => {
+  erroBox("cad-erro", ""); erroBox("cad-ok", "");
+  const sn = normalizarSN($("cad-sn").value);
+  if (sn.length < 4) { erroBox("cad-erro", "Digite o SN do roteador."); return; }
+  try {
+    const dup = query(collection(db, "routers"), where("equipeId", "==", usuario.equipeId), where("sn", "==", sn));
+    const snap = await getDocs(dup);
+    if (!snap.empty) {
+      const outro = snap.docs[0].data();
+      erroBox("cad-erro", "Este SN já está cadastrado" + (outro.contrato ? " no contrato " + outro.contrato : "") + " (status: " + rotuloStatus(outro.status) + ").");
+      return;
+    }
+    await addDoc(collection(db, "routers"), {
+      sn, status: "em_estoque", contrato: "", cliente: "",
+      equipeId: usuario.equipeId, criadoPor: usuario.uid, criadoEm: serverTimestamp(),
+      latitude: null, longitude: null, precisaoLocalizacao: null
+    });
+    erroBox("cad-ok", "Roteador " + sn + " salvo em estoque.");
+    $("cad-sn").value = "";
+  } catch (err) {
+    erroBox("cad-erro", "Não foi possível salvar. Verifique a internet e tente de novo. (" + (err.code || err.message) + ")");
+  }
+};
+
+/* baixa: exige contrato; tenta pegar localização */
+function abrirBaixa(r) {
+  baixaAtual = r;
+  $("baixa-sn").textContent = r.sn;
+  $("baixa-contrato").value = ""; $("baixa-cliente").value = "";
+  erroBox("baixa-erro", "");
+  mostrar($("modal-baixa"), true);
+}
+$("btn-fechar-baixa").onclick = () => mostrar($("modal-baixa"), false);
+
+$("btn-confirmar-baixa").onclick = async () => {
+  const contrato = $("baixa-contrato").value.trim();
+  if (!contrato) { erroBox("baixa-erro", "O número do contrato é obrigatório para dar baixa."); return; }
+  $("btn-confirmar-baixa").disabled = true;
+  $("btn-confirmar-baixa").textContent = "Pegando localização…";
+  const loc = await pegarLocalizacao();
+  await updateDoc(doc(db, "routers", baixaAtual.id), {
+    status: "instalado",
+    contrato,
+    cliente: $("baixa-cliente").value.trim(),
+    latitude: loc ? loc.latitude : null,
+    longitude: loc ? loc.longitude : null,
+    precisaoLocalizacao: loc ? loc.precisaoLocalizacao : null
+  });
+  $("btn-confirmar-baixa").disabled = false;
+  $("btn-confirmar-baixa").textContent = "Confirmar instalação";
+  mostrar($("modal-baixa"), false);
+};
+
+/* botão de demonstração (opcional, apaga-se removendo os registros) */
+$("btn-demo").onclick = async () => {
+  const exemplos = [
+    { sn: "EXEMPLO0001", contrato: "", cliente: "" },
+    { sn: "EXEMPLO0002", contrato: "", cliente: "" }
+  ];
+  for (const ex of exemplos) {
+    const snap = await getDocs(query(collection(db, "routers"), where("equipeId", "==", usuario.equipeId), where("sn", "==", ex.sn)));
+    if (snap.empty) {
+      await addDoc(collection(db, "routers"), {
+        ...ex, status: "em_estoque", equipeId: usuario.equipeId,
+        criadoPor: usuario.uid, criadoEm: serverTimestamp(),
+        latitude: null, longitude: null, precisaoLocalizacao: null
+      });
+    }
+  }
+};
+
+/* ---------- GESTOR: só 4 partes ---------- */
+const painel = $("gestor-painel");
+function painelHTML(html) { painel.innerHTML = html; }
+
+$("menu-cad-equipe").onclick = () => {
+  painelHTML('<div class="card"><h2>1. Cadastrar equipe</h2>' +
+    '<div id="g-erro" class="erro escondido"></div><div id="g-ok" class="ok escondido"></div>' +
+    '<label>Nome da equipe</label><input id="g-eq-nome" placeholder="Ex.: Equipe Litoral Sul">' +
+    '<label>E-mail (login da equipe)</label><input id="g-eq-email" type="email" placeholder="equipe@exemplo.com">' +
+    '<label>Senha (qualquer senha serve)</label><input id="g-eq-senha" type="password" placeholder="Senha da equipe">' +
+    '<button id="g-eq-salvar" class="btn-verde" type="button">Criar equipe</button></div>');
+  $("g-eq-salvar").onclick = () => criarUsuario("equipe", $("g-eq-nome").value.trim(), $("g-eq-email").value.trim(), $("g-eq-senha").value, "g-erro", "g-ok");
+};
+
+$("menu-cad-gestor").onclick = () => {
+  painelHTML('<div class="card"><h2>2. Cadastrar outro gestor</h2>' +
+    '<div id="g-erro" class="erro escondido"></div><div id="g-ok" class="ok escondido"></div>' +
+    '<label>Nome do gestor</label><input id="g-ge-nome" placeholder="Nome do gestor">' +
+    '<label>E-mail (login do gestor)</label><input id="g-ge-email" type="email" placeholder="gestor@exemplo.com">' +
+    '<label>Senha (qualquer senha serve)</label><input id="g-ge-senha" type="password" placeholder="Senha do gestor">' +
+    '<button id="g-ge-salvar" class="btn-verde" type="button">Criar gestor</button></div>');
+  $("g-ge-salvar").onclick = () => criarUsuario("gestor", $("g-ge-nome").value.trim(), $("g-ge-email").value.trim(), $("g-ge-senha").value, "g-erro", "g-ok");
+};
+
+async function criarUsuario(perfil, nome, email, senha, erroId, okId) {
+  erroBox(erroId, ""); erroBox(okId, "");
+  if (!nome || !email || !senha) { erroBox(erroId, "Preencha nome, e-mail e senha."); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(authAux, email, senha);
+    const equipeId = perfil === "equipe" ? cred.user.uid : null;
+    await setDoc(doc(db, "users", cred.user.uid), {
+      email, nome, perfil, equipeId, criadoEm: serverTimestamp()
+    });
+    erroBox(okId, (perfil === "equipe" ? "Equipe " : "Gestor ") + nome + " criada. Login: " + email + " — passe o e-mail e a senha para " + (perfil === "equipe" ? "a equipe." : "o gestor."));
+  } catch (e) {
+    erroBox(erroId, "Não foi possível criar: " + (e.code || e.message));
+  }
+}
+
+$("menu-lista").onclick = async () => {
+  painelHTML('<div class="card"><h2>3. Lista das equipes e gestores</h2><div id="lista-usuarios"><p>Carregando…</p></div></div>');
+  const snap = await getDocs(collection(db, "users"));
+  const box = $("lista-usuarios");
+  box.innerHTML = "";
+  for (const d of snap.docs) {
+    const u = { id: d.id, ...d.data() };
+    let qtd = "—";
+    if (u.perfil === "equipe" && u.equipeId) {
+      const c = await getCountFromServer(query(collection(db, "routers"), where("equipeId", "==", u.equipeId)));
+      qtd = c.data().count;
+    }
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="linha"><b>' + (u.nome || u.email) + '</b><span class="selo ' + (u.perfil === "gestor" ? "instalado" : "em_estoque") + '">' + u.perfil + '</span></div>' +
+      '<p>Login: ' + u.email + (u.perfil === "equipe" ? ' • Roteadores: ' + qtd : '') + '</p>' +
+      '<button class="btn-azul btn-pequeno" type="button">Redefinir senha</button> ' +
+      '<button class="btn-perigo btn-pequeno" type="button">Excluir</button>';
+    div.querySelectorAll("button")[0].onclick = async () => {
+      await sendPasswordResetEmail(auth, u.email);
+      alert("E-mail de redefinição de senha enviado para " + u.email + ".");
+    };
+    div.querySelectorAll("button")[1].onclick = async () => {
+      if (!confirm("Excluir o acesso de " + (u.nome || u.email) + "? O perfil será removido. A conta de login deve ser removida também no Firebase Console (Authentication).")) return;
+      await deleteDoc(doc(db, "users", u.id));
+      $("menu-lista").click();
+    };
+    box.appendChild(div);
+  }
+  if (!snap.size) box.innerHTML = "<p>Nenhuma equipe ou gestor cadastrado ainda.</p>";
+};
+
+$("menu-busca").onclick = () => {
+  painelHTML('<div class="card"><h2>4. Buscar roteador em todas as equipes</h2>' +
+    '<p>Busca por SN, contrato ou cliente. O detalhe abre só para ver — sem editar nem dar baixa.</p>' +
+    '<label for="g-busca">Buscar</label><input id="g-busca" type="search" placeholder="SN, contrato ou cliente">' +
+    '<div id="g-resultados"></div></div>');
+  $("g-busca").oninput = async (e) => {
+    const termo = e.target.value.trim().toLowerCase();
+    const box = $("g-resultados");
+    if (termo.length < 2) { box.innerHTML = ""; return; }
+    const snap = await getDocs(collection(db, "routers"));
+    const achados = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) =>
+      (r.sn || "").toLowerCase().includes(termo) ||
+      (r.contrato || "").toLowerCase().includes(termo) ||
+      (r.cliente || "").toLowerCase().includes(termo));
+    if (!achados.length) { box.innerHTML = "<p>Nenhum roteador encontrado.</p>"; return; }
+    box.innerHTML = "";
+    achados.forEach((r) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = '<div class="linha"><span class="sn">' + r.sn + '</span><span class="selo ' + r.status + '">' + rotuloStatus(r.status) + '</span></div>' +
+        '<p>Contrato: <b>' + (r.contrato || "—") + '</b>' + (r.cliente ? ' • Cliente: ' + r.cliente : '') + '</p>';
+      div.onclick = () => abrirDetalhe(r);
+      box.appendChild(div);
+    });
+  };
+};
+
+async function abrirDetalhe(r) {
+  let equipeNome = r.equipeId || "—";
+  const snap = await getDoc(doc(db, "users", r.equipeId));
+  if (snap.exists()) equipeNome = snap.data().nome || snap.data().email;
+  $("detalhe-conteudo").innerHTML =
+    '<p><b>SN:</b> ' + r.sn + '</p>' +
+    '<p><b>Status:</b> ' + rotuloStatus(r.status) + '</p>' +
+    '<p><b>Contrato:</b> ' + (r.contrato || "—") + '</p>' +
+    '<p><b>Cliente:</b> ' + (r.cliente || "—") + '</p>' +
+    '<p><b>Equipe:</b> ' + equipeNome + '</p>' +
+    (r.latitude ? '<p><b>Localização:</b> ' + r.latitude + ', ' + r.longitude + ' (precisão ~' + Math.round(r.precisaoLocalizacao || 0) + ' m)</p>' : '<p><b>Localização:</b> não registrada</p>') +
+    '<p><i>Só visualização — o gestor não edita nem dá baixa por aqui.</i></p>';
+  mostrar($("modal-detalhe"), true);
+}
+$("btn-fechar-detalhe").onclick = () => mostrar($("modal-detalhe"), false);
+</script>
+</body>
+</html>
