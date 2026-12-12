@@ -357,20 +357,24 @@ $("btn-salvar-sn").onclick = async () => {
   erroBox("cad-erro", ""); erroBox("cad-ok", "");
   const sn = normalizarSN($("cad-sn").value);
   if (sn.length < 4) { erroBox("cad-erro", "Digite o SN do roteador."); return; }
-  const dup = query(collection(db, "routers"), where("sn", "==", sn));
-  const snap = await getDocs(dup);
-  if (!snap.empty) {
-    const outro = snap.docs[0].data();
-    erroBox("cad-erro", "Este SN já está cadastrado" + (outro.contrato ? " no contrato " + outro.contrato : "") + " (status: " + rotuloStatus(outro.status) + ").");
-    return;
+  try {
+    const dup = query(collection(db, "routers"), where("equipeId", "==", usuario.equipeId), where("sn", "==", sn));
+    const snap = await getDocs(dup);
+    if (!snap.empty) {
+      const outro = snap.docs[0].data();
+      erroBox("cad-erro", "Este SN já está cadastrado" + (outro.contrato ? " no contrato " + outro.contrato : "") + " (status: " + rotuloStatus(outro.status) + ").");
+      return;
+    }
+    await addDoc(collection(db, "routers"), {
+      sn, status: "em_estoque", contrato: "", cliente: "",
+      equipeId: usuario.equipeId, criadoPor: usuario.uid, criadoEm: serverTimestamp(),
+      latitude: null, longitude: null, precisaoLocalizacao: null
+    });
+    erroBox("cad-ok", "Roteador " + sn + " salvo em estoque.");
+    $("cad-sn").value = "";
+  } catch (err) {
+    erroBox("cad-erro", "Não foi possível salvar. Verifique a internet e tente de novo. (" + (err.code || err.message) + ")");
   }
-  await addDoc(collection(db, "routers"), {
-    sn, status: "em_estoque", contrato: "", cliente: "",
-    equipeId: usuario.equipeId, criadoPor: usuario.uid, criadoEm: serverTimestamp(),
-    latitude: null, longitude: null, precisaoLocalizacao: null
-  });
-  erroBox("cad-ok", "Roteador " + sn + " salvo em estoque.");
-  $("cad-sn").value = "";
 };
 
 /* baixa: exige contrato; tenta pegar localização */
@@ -409,7 +413,7 @@ $("btn-demo").onclick = async () => {
     { sn: "EXEMPLO0002", contrato: "", cliente: "" }
   ];
   for (const ex of exemplos) {
-    const snap = await getDocs(query(collection(db, "routers"), where("sn", "==", ex.sn)));
+    const snap = await getDocs(query(collection(db, "routers"), where("equipeId", "==", usuario.equipeId), where("sn", "==", ex.sn)));
     if (snap.empty) {
       await addDoc(collection(db, "routers"), {
         ...ex, status: "em_estoque", equipeId: usuario.equipeId,
