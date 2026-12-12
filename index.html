@@ -291,10 +291,17 @@ function renderEquipe() {
   lista.forEach((r) => {
     const div = document.createElement("div");
     div.className = "item";
+    const dataInstalacao = r.instaladoEm && r.instaladoEm.toDate
+      ? r.instaladoEm.toDate().toLocaleString("pt-BR")
+      : "não registrada";
     div.innerHTML =
       '<div class="linha"><span class="sn">' + r.sn + '</span><span class="selo ' + r.status + '">' + rotuloStatus(r.status) + '</span></div>' +
       (r.status === "instalado"
-        ? '<p>Contrato: <b>' + (r.contrato || "—") + '</b>' + (r.cliente ? ' • Cliente: ' + r.cliente : '') + '</p>'
+        ? '<p>Contrato: <b>' + (r.contrato || "—") + '</b>' + (r.cliente ? ' • Cliente: ' + r.cliente : '') + '</p>' +
+          '<p>Instalado em: ' + dataInstalacao + '</p>' +
+          (r.latitude
+            ? '<p>Localização: <a href="https://www.google.com/maps?q=' + r.latitude + ',' + r.longitude + '" target="_blank" rel="noopener">ver no mapa</a></p>'
+            : '<p>Localização: não registrada</p>')
         : '<p>Em estoque — toque para dar baixa (instalar).</p>') +
       (r.status === "em_estoque" ? '<button class="btn-perigo btn-pequeno" type="button">Remover</button>' : '');
     div.onclick = (ev) => {
@@ -397,6 +404,7 @@ $("btn-confirmar-baixa").onclick = async () => {
     status: "instalado",
     contrato,
     cliente: $("baixa-cliente").value.trim(),
+    instaladoEm: serverTimestamp(),
     latitude: loc ? loc.latitude : null,
     longitude: loc ? loc.longitude : null,
     precisaoLocalizacao: loc ? loc.precisaoLocalizacao : null
@@ -526,13 +534,17 @@ async function abrirDetalhe(r) {
   let equipeNome = r.equipeId || "—";
   const snap = await getDoc(doc(db, "users", r.equipeId));
   if (snap.exists()) equipeNome = snap.data().nome || snap.data().email;
+  const dataInstalacao = r.instaladoEm && r.instaladoEm.toDate
+    ? r.instaladoEm.toDate().toLocaleString("pt-BR")
+    : "não registrada";
   $("detalhe-conteudo").innerHTML =
     '<p><b>SN:</b> ' + r.sn + '</p>' +
     '<p><b>Status:</b> ' + rotuloStatus(r.status) + '</p>' +
     '<p><b>Contrato:</b> ' + (r.contrato || "—") + '</p>' +
     '<p><b>Cliente:</b> ' + (r.cliente || "—") + '</p>' +
     '<p><b>Equipe:</b> ' + equipeNome + '</p>' +
-    (r.latitude ? '<p><b>Localização:</b> ' + r.latitude + ', ' + r.longitude + ' (precisão ~' + Math.round(r.precisaoLocalizacao || 0) + ' m)</p>' : '<p><b>Localização:</b> não registrada</p>') +
+    (r.status === "instalado" ? '<p><b>Data de instalação:</b> ' + dataInstalacao + '</p>' : '') +
+    (r.latitude ? '<p><b>Localização:</b> <a href="https://www.google.com/maps?q=' + r.latitude + ',' + r.longitude + '" target="_blank" rel="noopener">ver no mapa</a> (' + r.latitude + ', ' + r.longitude + ' • precisão ~' + Math.round(r.precisaoLocalizacao || 0) + ' m)</p>' : '<p><b>Localização:</b> não registrada</p>') +
     '<p><i>Só visualização — o gestor não edita nem dá baixa por aqui.</i></p>';
   mostrar($("modal-detalhe"), true);
 }
